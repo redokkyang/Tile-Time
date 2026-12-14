@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>花磚時光 Tile Time</title>
-<meta name="claude:search" content="以台灣老花磚為主題的網頁時鐘。使用者可以挑選五款預設花磚，或用八向、四向對稱畫筆親手畫一片花磚，花磚會即時拼貼成陶瓷釉面時鐘的錶面。畫面是薄荷綠磁磚牆的復古風格，像一片馬約利卡瓷磚做成的掛鐘。">
+<meta name="claude:search" content="以台灣老花磚為主題的網頁時鐘。使用者可以挑選牡丹、壽桃、石榴、蝴蝶、幾何拼花五款預設花磚，或用八向、四向對稱畫筆親手畫一片花磚，花磚會即時拼貼成陶瓷釉面時鐘的錶面。另有全螢幕桌面時鐘，以及社群分享圖和手機、電腦桌布輸出。畫面是薄荷綠磁磚牆的復古風格。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -13,12 +13,18 @@
 :root{color-scheme:light dark;--bg:light-dark(#cfe6dc,#11252a);--card:light-dark(#f7f1e3,#1a3338);--ink:light-dark(#1f2a44,#efe7d4);--soft:light-dark(#1f2a44a6,#efe7d4b3);--line:light-dark(#1f2a4424,#efe7d42e);--cobalt:light-dark(#2c4a9e,#9fb3ee);--accent:light-dark(#b8463c,#e3806f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Noto Serif TC",serif;line-height:1.05;margin:0}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.05;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
 .band{height:44px;background:var(--band,#e9dfc8) 0 0/44px 44px;border-block:6px solid #f1e8d4}
 button{font:inherit;color:inherit}
-:where(button,input,canvas):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.btn{border:1px solid var(--ink);background:transparent;border-radius:999px;padding:10px 18px;cursor:pointer;font-weight:500;font-size:14px;min-height:44px;transition:transform .15s,background .2s}
+.btn:hover{background:var(--line)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.35;cursor:not-allowed;background:none}
+.btn.solid{background:var(--cobalt);border-color:var(--cobalt);color:var(--card)}
+:where(button,input,canvas,a):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -27,14 +33,21 @@ button{font:inherit;color:inherit}
 <div class="band" aria-hidden="true"></div>
 
 <style>
-.top{padding-block:28px 8px}
+.top{padding-block:28px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
 .top h1{font-size:clamp(34px,5vw,52px);font-weight:900;color:var(--cobalt);display:flex;align-items:baseline;gap:.35em;flex-wrap:wrap}
 .top h1 em{font-family:Fraunces,serif;font-weight:400;font-size:.62em;color:var(--ink)}
 .top p{margin:10px 0 0;max-width:46ch;color:var(--soft)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
 </style>
 <header class="top wrap">
-  <h1>花磚時光 <em>Tile Time</em></h1>
-  <p>挑一片老花磚，或用對稱畫筆畫一片自己的花磚。每畫一筆，時鐘錶面就會即時重新拼貼。</p>
+  <div>
+    <h1>花磚時光 <em>Tile Time</em></h1>
+    <p>挑一片台灣老花磚，或用對稱畫筆畫一片自己的花磚。每畫一筆，時鐘錶面就會即時重新拼貼。</p>
+  </div>
+  <div class="acts">
+    <button class="btn" type="button" id="fsBtn">全螢幕時鐘</button>
+    <button class="btn solid" type="button" id="expBtn">輸出圖片</button>
+  </div>
 </header>
 
 <style>
@@ -69,9 +82,6 @@ button{font:inherit;color:inherit}
 .pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 input[type=range]{flex:1;accent-color:var(--cobalt);min-height:32px}
 .val{font-size:14px;color:var(--soft);width:3.6em;text-align:right;font-variant-numeric:tabular-nums}
-.btn{border:1px solid var(--ink);background:transparent;border-radius:999px;padding:10px 18px;cursor:pointer;font-weight:500;font-size:14px;min-height:44px}
-.btn:hover{background:var(--line)}
-.btn:disabled{opacity:.35;cursor:not-allowed;background:none}
 .saved{font-size:13px;color:var(--soft);margin-left:auto;opacity:0;transition:opacity .4s}
 .saved.on{opacity:1}
 
@@ -145,11 +155,12 @@ input[type=range]{flex:1;accent-color:var(--cobalt);min-height:32px}
   <section class="clock-side" aria-label="花磚時鐘">
     <canvas id="clock" role="img" aria-label="陶瓷花磚時鐘"></canvas>
     <div class="meta"><b id="tname"></b><span id="tmean"></span></div>
-    <div id="time" aria-live="off">00:00<small>00</small></div>
+    <div id="time">00:00<small>00</small></div>
     <div class="face card">
       <div class="row"><label class="lbl" for="n">拼貼</label><input type="range" id="n" min="1" max="5" value="2"><span class="val" id="nV">2 × 2</span></div>
       <div class="row"><label class="lbl" for="grout">磚縫</label><input type="range" id="grout" min="0" max="14" value="5"><span class="val" id="groutV">5</span></div>
       <label class="sw">相鄰花磚鏡射對花<input type="checkbox" id="mirror" checked></label>
+      <label class="sw">浮雕效果<input type="checkbox" id="relief" checked></label>
     </div>
   </section>
 
@@ -160,17 +171,20 @@ input[type=range]{flex:1;accent-color:var(--cobalt);min-height:32px}
 .presets h2{font-size:28px;margin-bottom:6px}
 .presets>p{margin:0 0 18px;color:var(--soft)}
 .plist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-.preset{display:flex;flex-direction:column;gap:8px;text-align:left;padding:10px 10px 14px;border-radius:16px;border:2px solid transparent;background:var(--card);cursor:pointer;transition:transform .2s}
+.preset{display:flex;flex-direction:column;border-radius:16px;border:2px solid transparent;background:var(--card);transition:transform .2s,border-color .2s}
 .preset:hover{transform:translateY(-3px)}
-.preset[aria-pressed=true]{border-color:var(--accent)}
+.preset:has(button[aria-pressed=true]){border-color:var(--accent)}
+.preset button{display:flex;flex-direction:column;gap:8px;text-align:left;padding:10px 10px 6px;border:0;background:none;cursor:pointer;border-radius:14px}
 .preset canvas{width:100%;aspect-ratio:1;border-radius:4px;display:block}
 .preset b{font-family:"Noto Serif TC",serif;font-size:18px;color:var(--cobalt)}
 .preset span{font-size:14px;color:var(--soft);line-height:1.45}
+.preset small{padding:0 10px 12px;font-size:13px;color:var(--soft)}
+.preset small a{color:inherit}
 @media(max-width:899px){.plist{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 </style>
 <section class="presets wrap" aria-label="預設花磚">
   <h2>五款老花磚</h2>
-  <p>點一下就套用。套用後還可以換磚底、在上面加筆，或擦掉一部分。</p>
+  <p>題材取自台灣老花磚常見的圖案，造型為原創設計。點一下就套用，套用後還可以換磚底、加筆或擦掉一部分。</p>
   <div class="plist" id="plist"></div>
 </section>
 
@@ -179,7 +193,7 @@ input[type=range]{flex:1;accent-color:var(--cobalt);min-height:32px}
 .about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px}
 .about h2{font-size:24px;color:var(--cobalt)}
 .about p{margin:0 0 10px;max-width:68ch}
-.about small{color:var(--soft);font-size:13px}
+.about small{color:var(--soft);font-size:13px;display:block;max-width:80ch}
 .about a{color:inherit}
 @media(max-width:700px){.about .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -188,12 +202,80 @@ input[type=range]{flex:1;accent-color:var(--cobalt);min-height:32px}
     <h2>關於台灣花磚</h2>
     <div>
       <p>花磚又叫馬約利卡瓷磚，大約在 1920 到 1935 年間流行於台灣與金門的老屋，貼在屋脊、牆面和家具上。台灣當時並沒有自己生產，留存下來的大多是日本製造。</p>
-      <p>圖案有西式花草、日式風景，也有桃子、牡丹這類中式吉祥紋樣。許多花磚要四片拼在一起，才會組成一朵完整的花。</p>
-      <small>本頁的五款花磚是參考老花磚風格的原創設計。資料來源：<a href="https://www.eslite.com/product/1001120162446310">康鍩錫《台灣老花磚的建築記憶》</a>、<a href="https://taiwantoday.tw/AMP/culture/taiwan-review/157731/">Taiwan Today〈Tile Tales〉</a></small>
+      <p>常見題材有幾何圖形、象徵花開富貴的花朵、代表福氣的蝙蝠、長壽的壽桃、多子多孫的石榴；也有在四邊放上四隻蝴蝶，寓意賜福的做法。許多花磚要四片拼在一起，才會組成一朵完整的花。</p>
+      <small>本頁五款花磚為原創設計，題材參考台灣老花磚。資料來源：<a href="https://www.eslite.com/product/1001120162446310">康鍩錫《台灣老花磚的建築記憶》</a>、<a href="https://taiwantoday.tw/AMP/culture/taiwan-review/157731/">Taiwan Today〈Tile Tales〉</a>、<a href="https://www.gvm.com.tw/article/73465">《遠見》〈台灣花磚博物館 發揚家屋百年光華〉</a>、<a href="https://news.tvbs.com.tw/life/1733033">TVBS 專訪台灣花磚博物館</a>、<a href="https://catalog.digitalarchives.tw/item/00/32/a1/2a.html">國家文化資料庫〈花瓷磚〉</a></small>
     </div>
   </div>
 </footer>
 <div class="band" aria-hidden="true"></div>
+
+<style>
+.fs{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--wall,#e9dfc8) center/220px 220px;overflow:hidden}
+.fs::before{content:"";position:absolute;inset:0;background:#cfe6dcd0}
+.fs-in{position:relative;display:flex;align-items:center;justify-content:center;gap:6vmin;padding:4vmin}
+#fsClock{display:block;width:min(70vmin,680px);aspect-ratio:1;flex:none}
+.fs-info{display:flex;flex-direction:column;gap:1.6vmin;color:#1f2a44}
+.fs-time{font-family:Fraunces,serif;font-size:clamp(56px,13vmin,170px);line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fs-time small{font-size:.38em;opacity:.5;margin-left:.15em}
+.fs-date{font-size:clamp(15px,2.4vmin,24px);color:#1f2a44b3}
+.fs-name{font-family:"Noto Serif TC",serif;font-weight:700;font-size:clamp(18px,3vmin,30px);color:#2c4a9e}
+.fs-exit{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;background:#f7f1e3;color:#1f2a44;border-color:#1f2a44;transition:opacity .4s}
+.fs.idle{cursor:none}
+.fs.idle .fs-exit{opacity:0}
+@media (orientation:portrait){.fs-in{flex-direction:column}.fs-info{align-items:center;text-align:center}#fsClock{width:min(84vw,60svh)}}
+
+.scrim{position:fixed;inset:0;z-index:40;background:#1f2a4466}
+.modal{position:fixed;z-index:41;top:50%;left:50%;transform:translate(-50%,-50%);width:min(900px,calc(100vw - 24px));max-height:calc(100svh - 24px);overflow:auto;background:var(--card);border-radius:20px;padding:clamp(16px,2.4vw,26px);box-shadow:0 30px 80px -30px #0008}
+.m-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.m-head h2{font-size:26px;color:var(--cobalt)}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;font-size:22px;line-height:1}
+.m-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}
+.m-opts h3{font-size:17px;margin:4px 0 10px}
+.sizes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.size{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;text-align:left;min-height:56px}
+.size[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.size i{display:block;height:30px;border:1.5px solid currentColor;border-radius:3px;flex:none}
+.size b{display:block;font-size:14px;font-weight:600}
+.size small{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.note{margin:0;font-size:14px;color:var(--soft)}
+.m-prev{display:flex;flex-direction:column;gap:12px;align-items:center}
+.m-prev img{display:block;max-width:100%;max-height:50svh;border-radius:8px;box-shadow:0 10px 24px -12px #0006}
+.m-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+@media(max-width:700px){.m-body{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="fs" id="fs" hidden>
+  <div class="fs-in">
+    <canvas id="fsClock" role="img" aria-label="全螢幕花磚時鐘"></canvas>
+    <div class="fs-info">
+      <div class="fs-time" id="fsTime">00:00<small>00</small></div>
+      <div class="fs-date" id="fsDate"></div>
+      <div class="fs-name" id="fsName"></div>
+    </div>
+  </div>
+  <button class="btn fs-exit" type="button" id="fsExit">離開全螢幕</button>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="modal" id="exp" role="dialog" aria-modal="true" aria-labelledby="expT" hidden>
+  <div class="m-head"><h2 id="expT">輸出圖片</h2><button class="x" type="button" id="expX" aria-label="關閉">×</button></div>
+  <div class="m-body">
+    <div class="m-opts">
+      <h3>分享到社群</h3>
+      <div class="sizes" id="szShare" role="group" aria-label="分享圖尺寸"></div>
+      <h3>桌布</h3>
+      <div class="sizes" id="szWall" role="group" aria-label="桌布尺寸"></div>
+      <p class="note">分享圖會放入時鐘、花磚名稱和寓意，指針停在按下的那一刻。桌布只放花磚牆，不畫指針。</p>
+    </div>
+    <div class="m-prev">
+      <img id="prev" alt="輸出圖片預覽">
+      <div class="m-btns">
+        <button class="btn solid" type="button" id="shareBtn" hidden>分享到社群</button>
+        <button class="btn solid" type="button" id="dlBtn">下載圖片</button>
+      </div>
+      <p class="note" id="expHint" role="status"></p>
+    </div>
+  </div>
+</div>
 
 <script>
 {
@@ -211,14 +293,13 @@ const TOOLS = [
   ['pen', '細筆', '<path d="M4 20l4-1L19 8l-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'],
   ['glaze', '釉刷', '<path d="M14 4l6 6-6 6-6-6z" fill="currentColor"/><path d="M8 10c-3 1-5 5-5 10 5 0 9-2 10-5" fill="none" stroke="currentColor" stroke-width="1.8"/>'],
   ['dot', '點點', '<g fill="currentColor"><circle cx="6" cy="12" r="2.3"/><circle cx="12" cy="6" r="2.3"/><circle cx="18" cy="12" r="2.3"/><circle cx="12" cy="18" r="2.3"/></g>'],
-  ['petal', '花瓣', '<path d="M12 2c4.5 4 4.5 11 0 20-4.5-9-4.5-16 0-20z" fill="currentColor"/>'],
+  ['petal', '花瓣（拖曳可連續蓋章）', '<path d="M12 2c4.5 4 4.5 11 0 20-4.5-9-4.5-16 0-20z" fill="currentColor"/>'],
   ['erase', '橡皮擦', '<path d="M4 15l8-8 6 6-6 6H8z M10 20h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>']
 ];
-// 每種畫筆在畫布上的實際直徑（內部像素）
 const DIAM = { pen: (s) => Math.max(2, s * .6), glaze: (s) => s * 2.2, dot: (s) => s * 1.6, petal: (s) => s * 3.4, erase: (s) => s * 2.6 };
 const STAMP_GAP = { dot: 2.6, petal: 3.8 };
 
-const S = { tool: 'pen', color: COL.cobalt, size: 10, mode: 8, base: '#f3ead6', n: 2, grout: 5, mirror: true, preset: 0, touched: false, guides: true };
+const S = { tool: 'pen', color: COL.cobalt, size: 10, mode: 8, base: '#f3ead6', n: 2, grout: 5, mirror: true, relief: true, preset: 'peony', touched: false, guides: true };
 
 /* ========== 對稱：用 setTransform 把同一筆畫到 8、4 或 1 個位置 ========== */
 // 矩陣 [a,b,c,d]：x' = a·x + c·y，y' = b·x + d·y（以花磚中心為原點）
@@ -233,11 +314,10 @@ function sym(c, mode, fn) {
   c.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-/* ========== 繪圖小工具（預設花磚也用這些） ========== */
+/* ========== 繪圖小工具 ========== */
 const circ = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, PI * 2); c.fill(); };
 const ring = (c, x, y, r, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, PI * 2); c.stroke(); };
 const dia = (c, x, y, rx, ry, ang, col) => { c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = col; c.beginPath(); c.moveTo(rx, 0); c.lineTo(0, ry); c.lineTo(-rx, 0); c.lineTo(0, -ry); c.closePath(); c.fill(); c.restore(); };
-// 花瓣：從 (x,y) 往 ang 方向長出去
 const pet = (c, x, y, ang, len, wid, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x + Math.cos(ang) * len / 2, y + Math.sin(ang) * len / 2, len / 2, wid / 2, ang, 0, PI * 2); c.fill(); };
 const leaf = (c, x, y, ang, len, wid, col) => {
   c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = col; c.beginPath();
@@ -247,35 +327,41 @@ const leaf = (c, x, y, ang, len, wid, col) => {
 const frame = (c, inset, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.strokeRect(inset, inset, T - inset * 2, T - inset * 2); };
 const line = (c, a, b, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); };
 
-/* ========== 五款預設花磚（原創，參考老花磚風格） ========== */
+/* ========== 五款預設花磚：題材有出處，造型為原創 ========== */
+const SRC = {
+  gvm: ['《遠見》〈台灣花磚博物館 發揚家屋百年光華〉', 'https://www.gvm.com.tw/article/73465'],
+  tvbs: ['TVBS 專訪台灣花磚博物館館長徐嘉彬', 'https://news.tvbs.com.tw/life/1733033'],
+  nda: ['國家文化資料庫〈花瓷磚〉', 'https://catalog.digitalarchives.tw/item/00/32/a1/2a.html']
+};
+function butterfly(x) {
+  const wing = () => {
+    x.fillStyle = COL.teal; x.beginPath(); x.moveTo(4, -10); x.bezierCurveTo(50, -112, 150, -112, 140, -40); x.bezierCurveTo(132, 0, 60, 10, 4, 4); x.fill();
+    x.strokeStyle = COL.cobalt; x.lineWidth = 6; x.beginPath(); x.moveTo(4, -10); x.bezierCurveTo(50, -112, 150, -112, 140, -40); x.stroke();
+    x.fillStyle = COL.pink; x.beginPath(); x.moveTo(4, 10); x.bezierCurveTo(70, 10, 122, 60, 82, 100); x.bezierCurveTo(52, 126, 15, 80, 4, 28); x.fill();
+    circ(x, 92, -54, 19, COL.cobalt); circ(x, 92, -54, 8, COL.yellow); circ(x, 62, 62, 11, COL.brick);
+  };
+  wing(); x.save(); x.scale(-1, 1); wing(); x.restore();
+  x.fillStyle = COL.ink; x.beginPath(); x.ellipse(0, 6, 11, 66, 0, 0, PI * 2); x.fill();
+  circ(x, 0, -72, 14, COL.ink);
+  x.strokeStyle = COL.ink; x.lineWidth = 4; x.lineCap = 'round';
+  [-1, 1].forEach((s) => { x.beginPath(); x.moveTo(0, -82); x.quadraticCurveTo(s * 10, -120, s * 34, -128); x.stroke(); circ(x, s * 34, -128, 7, COL.ink); });
+}
 const PRESETS = [
   {
-    name: '四季花', mean: '花朵常開，祝福四季平安。', base: '#f3ead6',
+    id: 'peony', name: '牡丹', mean: '牡丹花象徵花開富貴。', src: SRC.gvm, base: '#f3ead6',
     draw(c) {
-      sym(c, 8, (x) => { circ(x, 450, 450, 125, COL.mint); pet(x, 450, 450, PI * 1.25, 150, 48, COL.teal); pet(x, 450, 450, PI * 1.25 - PI / 8, 120, 38, COL.pink); });
-      sym(c, 8, (x) => circ(x, 450, 450, 44, COL.yellow));
-      sym(c, 8, (x) => dia(x, 262, 262, 36, 22, PI / 4, COL.cobalt));
-      sym(c, 8, (x) => leaf(x, 0, 0, 0, 255, 34, COL.green));
-      sym(c, 8, (x) => pet(x, 0, 0, PI / 8, 195, 78, COL.pink));
-      sym(c, 8, (x) => pet(x, 0, 0, PI / 8, 112, 40, COL.rose));
-      sym(c, 8, (x) => circ(x, Math.cos(PI / 8) * 290, Math.sin(PI / 8) * 290, 12, COL.cobalt));
-      circ(c, C, C, 52, COL.brick); circ(c, C, C, 22, COL.yellow);
-      frame(c, 16, 14, COL.teal); frame(c, 36, 4, COL.cobalt);
+      sym(c, 8, (x) => { dia(x, 450, 450, 140, 140, 0, COL.cobalt); dia(x, 450, 450, 86, 86, 0, COL.teal); circ(x, 450, 450, 26, COL.yellow); });
+      sym(c, 8, (x) => leaf(x, Math.cos(PI / 4) * 110, Math.sin(PI / 4) * 110, PI / 4, 240, 46, COL.green));
+      sym(c, 8, (x) => pet(x, 0, 0, PI / 8, 235, 150, COL.pink));
+      sym(c, 8, (x) => { pet(x, 0, 0, 0, 165, 108, COL.rose); pet(x, 0, 0, PI / 4, 165, 108, COL.rose); });
+      sym(c, 8, (x) => pet(x, 0, 0, PI / 8, 92, 56, COL.brick));
+      circ(c, C, C, 32, COL.yellow);
+      sym(c, 8, (x) => circ(x, Math.cos(PI / 8) * 50, Math.sin(PI / 8) * 50, 9, COL.yellow));
+      frame(c, 18, 6, COL.brick); frame(c, 32, 3, COL.teal);
     }
   },
   {
-    name: '鈷藍圓滿', mean: '圓圈一個接一個，象徵圓滿和睦。', base: '#fbf8f1',
-    draw(c) {
-      sym(c, 8, (x) => { circ(x, 225, 0, 150, COL.cobalt); circ(x, 450, 450, 150, COL.cobalt); });
-      sym(c, 8, (x) => { circ(x, 225, 0, 62, COL.white); circ(x, 225, 0, 26, COL.yellow); circ(x, 450, 450, 62, COL.white); circ(x, 450, 450, 26, COL.pink); });
-      sym(c, 8, (x) => { pet(x, 225, 0, PI / 4, 70, 26, COL.teal); pet(x, 450, 450, PI * 1.25, 80, 28, COL.teal); });
-      sym(c, 8, (x) => { dia(x, 225, 225, 48, 48, 0, COL.mint); dia(x, 225, 225, 22, 22, 0, COL.teal); });
-      circ(c, C, C, 92, COL.teal); circ(c, C, C, 62, COL.white); circ(c, C, C, 30, COL.cobalt);
-      frame(c, 12, 10, COL.teal);
-    }
-  },
-  {
-    name: '壽桃', mean: '桃子象徵長壽，常用來祝福長輩。', base: '#f3ead6',
+    id: 'peach', name: '壽桃', mean: '壽桃象徵長壽。', src: SRC.gvm, base: '#f3ead6',
     draw(c) {
       sym(c, 4, (x) => { circ(x, 450, 450, 150, COL.yellow); ring(x, 450, 450, 116, 12, COL.cobalt); circ(x, 450, 450, 60, COL.mint); });
       sym(c, 4, (x) => dia(x, 255, 255, 30, 30, 0, COL.cobalt));
@@ -294,32 +380,54 @@ const PRESETS = [
     }
   },
   {
-    name: '牡丹', mean: '牡丹是花中之王，象徵富貴吉祥。', base: '#f3ead6',
+    id: 'pomegranate', name: '石榴', mean: '石榴籽多，象徵多子多孫。', src: SRC.gvm, base: '#fbf8f1',
     draw(c) {
-      sym(c, 8, (x) => { dia(x, 450, 450, 140, 140, 0, COL.cobalt); dia(x, 450, 450, 86, 86, 0, COL.teal); circ(x, 450, 450, 26, COL.yellow); });
-      sym(c, 8, (x) => leaf(x, Math.cos(PI / 4) * 110, Math.sin(PI / 4) * 110, PI / 4, 240, 46, COL.green));
-      sym(c, 8, (x) => pet(x, 0, 0, PI / 8, 235, 150, COL.pink));
-      sym(c, 8, (x) => { pet(x, 0, 0, 0, 165, 108, COL.rose); pet(x, 0, 0, PI / 4, 165, 108, COL.rose); });
-      sym(c, 8, (x) => pet(x, 0, 0, PI / 8, 92, 56, COL.brick));
-      circ(c, C, C, 32, COL.yellow);
-      sym(c, 8, (x) => circ(x, Math.cos(PI / 8) * 50, Math.sin(PI / 8) * 50, 9, COL.yellow));
-      frame(c, 18, 6, COL.brick); frame(c, 32, 3, COL.teal);
+      sym(c, 4, (x) => { circ(x, 450, 450, 150, COL.teal); circ(x, 450, 450, 108, COL.cream); circ(x, 450, 450, 56, COL.yellow); circ(x, 450, 450, 24, COL.brick); });
+      sym(c, 4, (x) => dia(x, 268, 268, 28, 28, 0, COL.cobalt));
+      sym(c, 4, (x) => {
+        x.save(); x.translate(0, -250);
+        leaf(x, -8, 95, PI * .7, 100, 30, COL.green); leaf(x, 8, 95, PI * .3, 100, 30, COL.green);
+        const g = x.createRadialGradient(-30, -24, 10, 0, 0, 110); g.addColorStop(0, '#e0675b'); g.addColorStop(1, COL.brick);
+        x.fillStyle = g; x.beginPath(); x.arc(0, 0, 100, 0, PI * 2); x.fill();
+        x.fillStyle = '#8f3029'; x.beginPath(); x.moveTo(-34, -88); x.lineTo(-42, -134); x.lineTo(-18, -112); x.lineTo(0, -142); x.lineTo(18, -112); x.lineTo(42, -134); x.lineTo(34, -88); x.closePath(); x.fill();
+        x.fillStyle = '#f6dfdc'; x.beginPath(); x.ellipse(12, 22, 54, 40, -.3, 0, PI * 2); x.fill();
+        [[-18, 10], [2, 0], [22, -8], [-10, 32], [12, 22], [32, 12], [0, 44], [24, 36], [44, 26]].forEach(([sx, sy]) => { circ(x, sx + 6, sy + 4, 9, COL.rose); circ(x, sx + 4, sy + 2, 3.5, '#ffffffaa'); });
+        x.restore();
+      });
+      sym(c, 4, (x) => pet(x, 0, 0, PI / 4, 110, 50, COL.mint));
+      sym(c, 4, (x) => pet(x, 0, 0, 0, 82, 34, COL.yellow));
+      circ(c, C, C, 34, COL.brick); circ(c, C, C, 14, COL.yellow);
+      frame(c, 12, 10, COL.green);
     }
   },
   {
-    name: '四片對花', mean: '四片拼起來才成一朵花，象徵家人團圓。', base: '#d7ece6',
+    id: 'butterfly', name: '四蝶賜福', mean: '四邊放上四隻蝴蝶，寓意賜福。', src: SRC.tvbs, base: '#d7ece6',
     draw(c) {
-      sym(c, 8, (x) => { circ(x, 450, 450, 300, COL.cobalt); circ(x, 450, 450, 252, COL.cream); });
-      sym(c, 8, (x) => { pet(x, 450, 450, PI * 1.25, 205, 70, COL.teal); pet(x, 450, 450, PI * 1.25 - PI / 7, 180, 54, COL.pink); });
-      sym(c, 8, (x) => { circ(x, 450, 450, 72, COL.yellow); circ(x, 450, 450, 30, COL.brick); });
-      sym(c, 8, (x) => { circ(x, 450, 0, 72, COL.pink); circ(x, 450, 0, 30, COL.white); });
-      dia(c, C, C, 96, 96, 0, COL.brick); dia(c, C, C, 96, 96, PI / 4, COL.brick);
-      circ(c, C, C, 42, COL.yellow); circ(c, C, C, 16, COL.cobalt);
+      sym(c, 8, (x) => { circ(x, 450, 450, 122, COL.yellow); pet(x, 450, 450, PI * 1.25, 112, 40, COL.teal); circ(x, 450, 450, 40, COL.brick); });
+      sym(c, 8, (x) => dia(x, 218, 218, 24, 24, 0, COL.cobalt));
+      sym(c, 4, (x) => { x.save(); x.translate(0, -278); x.rotate(PI); butterfly(x); x.restore(); });
+      sym(c, 8, (x) => pet(x, 0, 0, PI / 8, 120, 50, COL.pink));
+      sym(c, 8, (x) => pet(x, 0, 0, PI / 8, 64, 28, COL.rose));
+      circ(c, C, C, 30, COL.yellow); circ(c, C, C, 12, COL.brick);
+      frame(c, 12, 10, COL.teal);
+    }
+  },
+  {
+    id: 'geo', name: '幾何四片拼花', mean: '幾何圖形是台灣花磚的常見題材；四片角對角拼起來，中間會組成一個大圓花。', src: SRC.gvm, base: '#fbf8f1',
+    draw(c) {
+      sym(c, 8, (x) => { circ(x, 450, 450, 300, COL.cobalt); circ(x, 450, 450, 252, COL.white); });
+      sym(c, 8, (x) => { pet(x, 450, 450, PI * 1.25, 205, 70, COL.teal); pet(x, 450, 450, PI * 1.25 - PI / 7, 180, 54, COL.mint); });
+      sym(c, 8, (x) => { circ(x, 450, 450, 72, COL.yellow); circ(x, 450, 450, 30, COL.cobalt); });
+      sym(c, 8, (x) => { circ(x, 450, 0, 72, COL.cobalt); circ(x, 450, 0, 40, COL.white); circ(x, 450, 0, 16, COL.yellow); });
+      sym(c, 8, (x) => dia(x, 152, 0, 22, 14, 0, COL.teal));
+      dia(c, C, C, 96, 96, 0, COL.cobalt); dia(c, C, C, 96, 96, PI / 4, COL.cobalt);
+      circ(c, C, C, 44, COL.yellow); circ(c, C, C, 18, COL.brick);
     }
   }
 ];
+const byId = (id) => PRESETS.find((p) => p.id === id) || null;
 
-/* ========== 釉面質感：雜點、斜邊、邊緣暗角 ========== */
+/* ========== 釉面質感：浮雕、雜點、斜邊、邊緣暗角 ========== */
 const noise = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const x = c.getContext('2d');
@@ -329,10 +437,24 @@ const noise = (() => {
   }
   return c;
 })();
-function composeTile(base, src, size) {
+function silhouette(src, size, col) {
+  const t = document.createElement('canvas'); t.width = t.height = size;
+  const y = t.getContext('2d');
+  y.drawImage(src, 0, 0, size, size);
+  y.globalCompositeOperation = 'source-in'; y.fillStyle = col; y.fillRect(0, 0, size, size);
+  return t;
+}
+function composeTile(base, src, size, relief) {
   const c = document.createElement('canvas'); c.width = c.height = size;
   const x = c.getContext('2d');
   x.fillStyle = base; x.fillRect(0, 0, size, size);
+  if (relief) {
+    // 浮雕：左上一道亮邊、右下一道暗邊，讓圖案像壓模凸起
+    const k = Math.max(1, size * .005);
+    x.globalAlpha = .45; x.drawImage(silhouette(src, size, '#5a4326'), k, k);
+    x.globalAlpha = .85; x.drawImage(silhouette(src, size, '#ffffff'), -k, -k);
+    x.globalAlpha = 1;
+  }
   x.drawImage(src, 0, 0, size, size);
   x.fillStyle = x.createPattern(noise, 'repeat'); x.fillRect(0, 0, size, size);
   const b = Math.max(2, size * .035);
@@ -354,7 +476,6 @@ const ink = document.createElement('canvas'); ink.width = ink.height = T;
 const ix = ink.getContext('2d');
 function paintView() { vx.fillStyle = S.base; vx.fillRect(0, 0, T, T); vx.drawImage(ink, 0, 0); }
 
-// 一段筆畫（座標以中心為原點）
 function seg(a, b) {
   const s = S.size;
   sym(ix, S.mode, (c) => {
@@ -362,7 +483,6 @@ function seg(a, b) {
     else line(c, a, b, DIAM[S.tool](s), S.color);
   });
 }
-// 點點、花瓣是「蓋章」式畫筆
 function stamp(p) {
   const s = S.size;
   sym(ix, S.mode, (c) => {
@@ -429,9 +549,9 @@ function syncUI() {
   $('#size').value = S.size; $('#sizeV').textContent = S.size;
   $('#n').value = S.n; $('#nV').textContent = `${S.n} × ${S.n}`;
   $('#grout').value = S.grout; $('#groutV').textContent = S.grout;
-  $('#mirror').checked = S.mirror; $('#showG').checked = S.guides;
+  $('#mirror').checked = S.mirror; $('#relief').checked = S.relief; $('#showG').checked = S.guides;
   $('#custom').value = S.color;
-  const g = $('#guides'); g.classList.toggle('off', !S.guides || S.mode === 1);
+  $('#guides').classList.toggle('off', !S.guides || S.mode === 1);
   $('#gd1').style.display = $('#gd2').style.display = S.mode === 8 ? '' : 'none';
 }
 
@@ -447,7 +567,8 @@ $('#size').addEventListener('input', (e) => { S.size = +e.target.value; $('#size
 $('#showG').addEventListener('change', (e) => { S.guides = e.target.checked; syncUI(); save(); });
 $('#n').addEventListener('input', (e) => { S.n = +e.target.value; $('#nV').textContent = `${S.n} × ${S.n}`; rebuild(false); save(); });
 $('#grout').addEventListener('input', (e) => { S.grout = +e.target.value; $('#groutV').textContent = S.grout; rebuild(false); save(); });
-$('#mirror').addEventListener('change', (e) => { S.mirror = e.target.checked; rebuild(false); save(); });
+$('#mirror').addEventListener('change', (e) => { S.mirror = e.target.checked; rebuild(true); save(); });
+$('#relief').addEventListener('change', (e) => { S.relief = e.target.checked; rebuild(true); drawThumbs(); save(); });
 
 $('#undo').addEventListener('click', () => {
   const u = undoStack.pop(); if (!u) return;
@@ -462,48 +583,55 @@ $('#clear').addEventListener('click', () => {
   info(); paintView(); rebuild(true); save();
 });
 
-/* ========== 預設花磚縮圖 ========== */
-function presetInk(p) {
-  const c = document.createElement('canvas'); c.width = c.height = T;
-  p.draw(c.getContext('2d')); return c;
+/* ========== 預設花磚卡片 ========== */
+function presetInk(p) { const c = document.createElement('canvas'); c.width = c.height = T; p.draw(c.getContext('2d')); return c; }
+const presetInks = PRESETS.map(presetInk);
+$('#plist').innerHTML = PRESETS.map((p) => `<div class="preset"><button type="button" data-id="${p.id}" aria-pressed="false"><canvas width="240" height="240" aria-hidden="true"></canvas><b>${p.name}</b><span>${p.mean}</span></button><small>出處：<a href="${p.src[1]}">${p.src[0]}</a></small></div>`).join('');
+function drawThumbs() {
+  $$('#plist canvas').forEach((cv, i) => cv.getContext('2d').drawImage(composeTile(PRESETS[i].base, presetInks[i], 240, S.relief), 0, 0));
 }
-$('#plist').innerHTML = PRESETS.map((p, i) => `<button class="preset" type="button" data-i="${i}" aria-pressed="false"><canvas width="240" height="240" aria-hidden="true"></canvas><b>${p.name}</b><span>${p.mean}</span></button>`).join('');
-$$('.preset').forEach((b, i) => b.querySelector('canvas').getContext('2d').drawImage(composeTile(PRESETS[i].base, presetInk(PRESETS[i]), 240), 0, 0));
-function loadPreset(i, undoable) {
+drawThumbs();
+function loadPreset(id, undoable) {
+  const p = byId(id); if (!p) return;
   if (undoable) pushUndo();
-  const p = PRESETS[i];
   ix.clearRect(0, 0, T, T); p.draw(ix);
-  S.base = p.base; S.preset = i; S.touched = false;
+  S.base = p.base; S.preset = id; S.touched = false;
   syncUI(); info(); paintView(); rebuild(true); save();
 }
-$('#plist').addEventListener('click', (e) => { const b = e.target.closest('.preset'); if (b) loadPreset(+b.dataset.i, true); });
+$('#plist').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) loadPreset(b.dataset.id, true); });
 
+function tileName() {
+  const p = byId(S.preset);
+  if (p && !S.touched) return p.name;
+  if (p) return `${p.name}・加筆版`;
+  return '我的花磚';
+}
+function tileMean() {
+  const p = byId(S.preset);
+  if (p && !S.touched) return p.mean;
+  if (p) return '以老花磚為底，加上你自己的筆觸。';
+  return '一片只屬於你的花磚。';
+}
 function info() {
-  const p = S.preset !== null ? PRESETS[S.preset] : null;
-  let name = '我的花磚', mean = '一片只屬於你的花磚。';
-  if (p && !S.touched) { name = p.name; mean = p.mean; }
-  else if (p) { name = `${p.name}・加筆版`; mean = '以老花磚為底，加上你自己的筆觸。'; }
-  $('#tname').textContent = name; $('#tmean').textContent = mean;
-  $$('.preset').forEach((b, i) => b.setAttribute('aria-pressed', i === S.preset && !S.touched));
+  $('#tname').textContent = tileName(); $('#tmean').textContent = tileMean();
+  $('#fsName').textContent = tileName();
+  $$('#plist button[data-id]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === S.preset && !S.touched));
 }
 
-/* ========== 陶瓷時鐘 ========== */
-const clk = $('#clock'), cx = clk.getContext('2d');
-let SZ = 0, plate = null, tileCache = null;
-function buildPlate() {
-  const p = document.createElement('canvas'); p.width = p.height = SZ;
+/* ========== 陶瓷時鐘（畫面、全螢幕、輸出圖片共用） ========== */
+let tileCache = null;
+// 錶盤：外緣、盤唇、刻度、花磚拼貼、釉面反光。R = 外緣半徑 = size × 0.44
+function buildPlate(size) {
+  const p = document.createElement('canvas'); p.width = p.height = size;
   const x = p.getContext('2d');
-  const c = SZ / 2, R = SZ * .44;
+  const c = size / 2, R = size * .44;
   const disc = (r) => { x.beginPath(); x.arc(c, c, r, 0, PI * 2); };
-  // 外緣與陰影
-  x.save(); x.shadowColor = 'rgba(50,40,20,.34)'; x.shadowBlur = SZ * .045; x.shadowOffsetY = SZ * .022;
+  x.save(); x.shadowColor = 'rgba(50,40,20,.34)'; x.shadowBlur = size * .045; x.shadowOffsetY = size * .022;
   let g = x.createLinearGradient(c - R, c - R, c + R, c + R); g.addColorStop(0, '#fffaf0'); g.addColorStop(1, '#d6c6a4');
   x.fillStyle = g; disc(R); x.fill(); x.restore();
-  // 內凹的盤緣
   g = x.createLinearGradient(c - R, c - R, c + R, c + R); g.addColorStop(0, '#d8c9a8'); g.addColorStop(1, '#fbf5e8');
   x.fillStyle = g; disc(R * .955); x.fill();
   x.fillStyle = '#f4ecda'; disc(R * .935); x.fill();
-  // 刻度：鈷藍菱形與小點
   for (let i = 0; i < 60; i++) {
     const a = i * PI / 30 - PI / 2, r = R * .878;
     const px = c + Math.cos(a) * r, py = c + Math.sin(a) * r;
@@ -511,36 +639,87 @@ function buildPlate() {
     else if (i % 5 === 0) dia(x, px, py, R * .022, R * .036, a + PI / 2, COL.cobalt);
     else circ(x, px, py, R * .006, 'rgba(35,37,58,.45)');
   }
-  // 花磚錶面
-  const rf = R * .82, n = S.n, ts = rf * 2 / n, gap = S.grout * SZ / 600, o = c - rf;
+  const rf = R * .82, n = S.n, ts = rf * 2 / n, o = c - rf;
   x.save(); disc(rf); x.clip();
-  x.fillStyle = '#e4dac4'; x.fillRect(o, o, rf * 2, rf * 2);
-  const s = Math.max(1, ts - gap);
-  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) {
-    x.save(); x.translate(o + k * ts + ts / 2, o + r * ts + ts / 2);
-    if (S.mirror) x.scale(k % 2 ? -1 : 1, r % 2 ? -1 : 1);
-    x.drawImage(tileCache, -s / 2, -s / 2, s, s); x.restore();
-  }
+  tileGrid(x, o, o, n, n, ts);
   g = x.createRadialGradient(c, c, rf * .8, c, c, rf); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(60,40,20,.3)');
   x.fillStyle = g; x.fillRect(o, o, rf * 2, rf * 2);
   x.restore();
   x.strokeStyle = COL.cobalt; x.lineWidth = R * .012; disc(rf); x.stroke();
-  // 釉面反光
   x.save(); disc(R * .955); x.clip();
   g = x.createRadialGradient(c - R * .4, c - R * .45, 0, c - R * .4, c - R * .45, R * 1.1);
   g.addColorStop(0, 'rgba(255,255,255,.4)'); g.addColorStop(.35, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = g; x.fillRect(0, 0, SZ, SZ); x.restore();
+  x.fillStyle = g; x.fillRect(0, 0, size, size); x.restore();
   x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = R * .014; x.lineCap = 'round';
   x.beginPath(); x.arc(c, c, R * .977, PI * 1.08, PI * 1.38); x.stroke();
   return p;
 }
+// 從 (ox, oy) 開始拼 cols × rows 片花磚；磚縫和鏡射對花跟著設定走
+function tileGrid(x, ox, oy, cols, rows, ts) {
+  x.fillStyle = '#e4dac4'; x.fillRect(ox, oy, cols * ts, rows * ts);
+  const s = Math.max(1, ts - ts * S.grout / 216);
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+    x.save(); x.translate(ox + k * ts + ts / 2, oy + r * ts + ts / 2);
+    if (S.mirror) x.scale(k % 2 ? -1 : 1, r % 2 ? -1 : 1);
+    x.drawImage(tileCache, -s / 2, -s / 2, s, s); x.restore();
+  }
+}
+// 鋪滿整個 w × h 的花磚牆，置中對齊
+function tileWall(x, w, h, ts) {
+  const cols = Math.ceil(w / ts) + 2, rows = Math.ceil(h / ts) + 2;
+  tileGrid(x, (w - cols * ts) / 2, (h - rows * ts) / 2, cols, rows, ts);
+}
+function hand(x, deg, len, tail, w, at, dw, dl) {
+  x.save(); x.rotate(deg * PI / 180);
+  x.beginPath();
+  x.moveTo(-w / 2, tail); x.lineTo(-w / 2, -len + w * 2); x.lineTo(0, -len); x.lineTo(w / 2, -len + w * 2); x.lineTo(w / 2, tail); x.closePath();
+  x.moveTo(0, -at - dl); x.lineTo(dw, -at); x.lineTo(0, -at + dl); x.lineTo(-dw, -at); x.closePath();
+  x.lineJoin = 'round'; x.strokeStyle = '#f4ecda'; x.lineWidth = w * .8; x.stroke();
+  x.fillStyle = COL.ink; x.fill();
+  x.shadowColor = 'transparent';
+  x.fillStyle = '#f4ecda'; x.beginPath(); x.moveTo(0, -at - dl * .45); x.lineTo(dw * .4, -at); x.lineTo(0, -at + dl * .45); x.lineTo(-dw * .4, -at); x.closePath(); x.fill();
+  x.restore();
+}
+// 指針：畫在已經 translate 到圓心的 ctx 上
+function drawHands(x, R, d, smooth) {
+  const sec = d.getSeconds() + (smooth ? d.getMilliseconds() / 1000 : 0);
+  const min = d.getMinutes() + sec / 60, hr = d.getHours() % 12 + min / 60;
+  x.save();
+  x.shadowColor = 'rgba(40,30,15,.32)'; x.shadowBlur = R * .03; x.shadowOffsetX = R * .01; x.shadowOffsetY = R * .018;
+  hand(x, hr * 30, R * .47, R * .1, R * .036, R * .3, R * .064, R * .1);
+  hand(x, min * 6, R * .71, R * .12, R * .024, R * .55, R * .044, R * .078);
+  x.save(); x.rotate(sec * 6 * PI / 180);
+  x.strokeStyle = COL.brick; x.lineWidth = R * .011; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(0, R * .18); x.lineTo(0, -R * .76); x.stroke();
+  circ(x, 0, R * .13, R * .03, COL.brick);
+  x.restore();
+  x.shadowColor = 'transparent';
+  const g = x.createRadialGradient(-R * .015, -R * .015, 0, 0, 0, R * .05);
+  g.addColorStop(0, '#f6e1a0'); g.addColorStop(1, '#9a7428');
+  circ(x, 0, 0, R * .05, g);
+  x.restore();
+}
+function paintClock(x, size, plate, d) {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, size, size); x.drawImage(plate, 0, 0);
+  x.translate(size / 2, size / 2); drawHands(x, size * .44, d, !reduce);
+  x.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+const clk = $('#clock'), cx = clk.getContext('2d');
+let SZ = 0, plate = null;
+const fsCv = $('#fsClock'), fx = fsCv.getContext('2d');
+let fsOpen = false, fsSZ = 0, fsPlate = null;
+
 function band() {
-  const url = composeTile(S.base, ink, 88).toDataURL('image/png');
-  root.style.setProperty('--band', `url(${url})`);
+  root.style.setProperty('--band', `url(${composeTile(S.base, ink, 88, S.relief).toDataURL('image/png')})`);
+  const w = document.createElement('canvas'); w.width = w.height = 440;
+  tileGrid(w.getContext('2d'), 0, 0, 2, 2, 220);
+  root.style.setProperty('--wall', `url(${w.toDataURL('image/png')})`);
 }
 function rebuild(full) {
-  tileCache = composeTile(S.base, ink, 600);
-  if (SZ) plate = buildPlate();
+  tileCache = composeTile(S.base, ink, 600, S.relief);
+  if (SZ) plate = buildPlate(SZ);
+  if (fsOpen && fsSZ) fsPlate = buildPlate(fsSZ);
   if (full) band();
 }
 let pending = false;
@@ -551,52 +730,210 @@ function sizeClock() {
   SZ = Math.round(clk.clientWidth * dpr);
   if (!SZ) return;
   clk.width = clk.height = SZ;
-  if (tileCache) plate = buildPlate();
+  if (tileCache) plate = buildPlate(SZ);
 }
 const clockObserver = new ResizeObserver(sizeClock);
 clockObserver.observe(clk);
 
-function hand(deg, len, tail, w, at, dw, dl) {
-  cx.save(); cx.rotate(deg * PI / 180);
-  cx.beginPath();
-  cx.moveTo(-w / 2, tail); cx.lineTo(-w / 2, -len + w * 2); cx.lineTo(0, -len); cx.lineTo(w / 2, -len + w * 2); cx.lineTo(w / 2, tail); cx.closePath();
-  cx.moveTo(0, -at - dl); cx.lineTo(dw, -at); cx.lineTo(0, -at + dl); cx.lineTo(-dw, -at); cx.closePath();
-  cx.lineJoin = 'round'; cx.strokeStyle = '#f4ecda'; cx.lineWidth = w * .8; cx.stroke();
-  cx.fillStyle = COL.ink; cx.fill();
-  cx.shadowColor = 'transparent';
-  cx.fillStyle = '#f4ecda'; cx.beginPath(); cx.moveTo(0, -at - dl * .45); cx.lineTo(dw * .4, -at); cx.lineTo(0, -at + dl * .45); cx.lineTo(-dw * .4, -at); cx.closePath(); cx.fill();
-  cx.restore();
+/* ========== 全螢幕時鐘 ========== */
+const fs = $('#fs');
+let wake = null, idleTimer = null;
+function sizeFs() {
+  if (!fsOpen) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  fsSZ = Math.round(fsCv.clientWidth * dpr);
+  if (!fsSZ) return;
+  fsCv.width = fsCv.height = fsSZ;
+  fsPlate = buildPlate(fsSZ);
 }
+const fsObserver = new ResizeObserver(sizeFs);
+fsObserver.observe(fsCv);
+async function lockWake() { try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch (e) { wake = null; } }
+function poke() { fs.classList.remove('idle'); clearTimeout(idleTimer); idleTimer = setTimeout(() => fs.classList.add('idle'), 2500); }
+function openFs() {
+  if (fsOpen) return;
+  fsOpen = true; fs.hidden = false; document.body.style.overflow = 'hidden';
+  try { const p = fs.requestFullscreen && fs.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  requestAnimationFrame(sizeFs); lockWake(); poke(); info();
+  $('#fsExit').focus({ preventScroll: true });
+}
+function closeFs() {
+  if (!fsOpen) return;
+  fsOpen = false; fs.hidden = true; document.body.style.overflow = '';
+  try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+  try { if (wake) wake.release(); } catch (e) {}
+  wake = null; clearTimeout(idleTimer);
+  $('#fsBtn').focus({ preventScroll: true });
+}
+$('#fsBtn').addEventListener('click', openFs);
+$('#fsExit').addEventListener('click', closeFs);
+fs.addEventListener('pointermove', poke);
+fs.addEventListener('pointerdown', poke);
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && fsOpen) closeFs(); });
+document.addEventListener('visibilitychange', () => { if (fsOpen && document.visibilityState === 'visible') lockWake(); });
 
+/* ========== 輸出圖片：分享圖與桌布 ========== */
+const SIZES = {
+  share: [{ id: 'ig', name: 'IG 貼文', w: 1080, h: 1080 }, { id: 'story', name: 'IG 限時動態', w: 1080, h: 1920 }],
+  wall: [{ id: 'phone', name: '手機桌布', w: 1170, h: 2532 }, { id: 'desk', name: '電腦桌布', w: 1920, h: 1080 }]
+};
+let picked = SIZES.share[0], pickedKind = 'share', lastFocus = null, saver = null;
+const sizeBtns = (list, kind) => list.map((p) => `<button class="size" type="button" data-kind="${kind}" data-id="${p.id}" aria-pressed="false"><i style="aspect-ratio:${p.w}/${p.h}"></i><span><b>${p.name}</b><small>${p.w} × ${p.h}</small></span></button>`).join('');
+$('#szShare').innerHTML = sizeBtns(SIZES.share, 'share');
+$('#szWall').innerHTML = sizeBtns(SIZES.wall, 'wall');
+function markSize() { $$('.size').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === picked.id)); }
+
+async function fontsReady() {
+  try {
+    await Promise.all([
+      document.fonts.load('700 40px "Noto Serif TC"', tileName() + '花磚時光'),
+      document.fonts.load('400 40px "Noto Sans TC"', tileMean() + '以台灣老花磚為靈感'),
+      document.fonts.load('italic 400 40px Fraunces', 'Tile Time')
+    ]);
+  } catch (e) {}
+}
+function wrapText(x, text, maxW) {
+  const lines = []; let cur = '';
+  for (const ch of text) { if (x.measureText(cur + ch).width > maxW && cur) { lines.push(cur); cur = ch; } else cur += ch; }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function shareCard(w, h, d) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const x = cv.getContext('2d');
+  tileWall(x, w, h, w / 4.5);
+  const m = w * .07, r = w * .03;
+  x.save(); x.shadowColor = 'rgba(40,30,15,.35)'; x.shadowBlur = w * .03; x.shadowOffsetY = w * .01;
+  x.fillStyle = '#f4ecda'; x.beginPath(); x.roundRect(m, m, w - m * 2, h - m * 2, r); x.fill(); x.restore();
+  x.save(); x.beginPath(); x.roundRect(m, m, w - m * 2, h - m * 2, r); x.clip();
+  x.fillStyle = x.createPattern(noise, 'repeat'); x.fillRect(0, 0, w, h); x.restore();
+  const R = Math.min(w * .3, h * .2), cxp = w / 2, cyp = h > w * 1.2 ? h * .41 : h * .42;
+  const ps = Math.round(R / .44);
+  x.drawImage(buildPlate(ps), cxp - ps / 2, cyp - ps / 2);
+  x.save(); x.translate(cxp, cyp); drawHands(x, R, d, false); x.restore();
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  let fsz = R * .2, y = cyp + R * 1.2 + fsz;
+  x.fillStyle = COL.cobalt; x.font = `700 ${fsz}px "Noto Serif TC", serif`; x.fillText(tileName(), cxp, y);
+  const msz = R * .095; x.fillStyle = '#1f2a44c0'; x.font = `400 ${msz}px "Noto Sans TC", sans-serif`;
+  y += msz * 1.9;
+  wrapText(x, tileMean(), w - m * 2 - w * .12).forEach((ln) => { x.fillText(ln, cxp, y); y += msz * 1.5; });
+  const fy = h - m - w * .045, fpx = w * .028;
+  x.textAlign = 'left'; x.fillStyle = COL.cobalt; x.font = `700 ${fpx}px "Noto Serif TC", serif`;
+  x.fillText('花磚時光', m + w * .04, fy);
+  const tw = x.measureText('花磚時光 ').width;
+  x.font = `italic 400 ${fpx}px Fraunces, serif`; x.fillStyle = '#1f2a44'; x.fillText('Tile Time', m + w * .04 + tw, fy);
+  x.textAlign = 'right'; x.fillStyle = '#1f2a4499'; x.font = `400 ${w * .022}px "Noto Sans TC", sans-serif`;
+  x.fillText('以台灣老花磚為靈感', w - m - w * .04, fy);
+  return cv;
+}
+function wallpaper(w, h, id) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const x = cv.getContext('2d');
+  if (id === 'phone') {
+    tileWall(x, w, h, w / 3);
+    // 上方淡化，留給鎖定畫面的時間
+    const g = x.createLinearGradient(0, 0, 0, h * .46);
+    g.addColorStop(0, 'rgba(244,236,218,.86)'); g.addColorStop(.55, 'rgba(244,236,218,.6)'); g.addColorStop(1, 'rgba(244,236,218,0)');
+    x.fillStyle = g; x.fillRect(0, 0, w, h * .46);
+  } else {
+    tileWall(x, w, h, h / 3.2);
+    const R = h * .1, ps = Math.round(R / .44);
+    x.drawImage(buildPlate(ps), w - ps * 1.04, h - ps * 1.04);
+  }
+  return cv;
+}
+function render(scale, d) {
+  const w = Math.round(picked.w * scale), h = Math.round(picked.h * scale);
+  return pickedKind === 'share' ? shareCard(w, h, d) : wallpaper(w, h, picked.id);
+}
+const hint = (t) => { $('#expHint').textContent = t; };
+async function refreshPreview() {
+  await fontsReady();
+  $('#prev').src = render(.28, new Date()).toDataURL('image/png');
+  hint(pickedKind === 'share' ? '指針會停在按下按鈕的那一刻。' : '桌布只放花磚牆，不畫指針。');
+}
+function fileName() {
+  const n = tileName().replace(/[^\p{L}\p{N}]/gu, '');
+  return `tile-time-${n}-${picked.id}-${picked.w}x${picked.h}.png`;
+}
+const canShareFiles = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; } })();
+$('#shareBtn').hidden = !canShareFiles;
+if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { saver = d; }).catch(() => {});
+
+async function makeBlob() {
+  await fontsReady();
+  const cv = render(1, new Date());
+  $('#prev').src = cv.toDataURL('image/png');
+  return new Promise((res) => cv.toBlob(res, 'image/png'));
+}
+$('#shareBtn').addEventListener('click', async () => {
+  const blob = await makeBlob(); if (!blob) return;
+  const file = new File([blob], fileName(), { type: 'image/png' });
+  try { await navigator.share({ files: [file], title: '花磚時光 Tile Time' }); hint('已開啟分享。'); }
+  catch (e) { hint(e && e.name === 'AbortError' ? '已取消分享。' : '這裡無法分享，請改用「下載圖片」。'); }
+});
+$('#dlBtn').addEventListener('click', async () => {
+  const blob = await makeBlob(); if (!blob) return;
+  const name = fileName();
+  if (saver) {
+    try { await saver.save({ filename: name, data: blob }); hint(`已儲存 ${name}`); }
+    catch (e) { hint(e && e.code === 'declined' ? '已取消下載。' : '這裡無法下載，請在預覽圖上按右鍵或長按另存。'); }
+    return;
+  }
+  if (!window.claude) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    hint(`已下載 ${name}`);
+  } else hint('這裡無法下載，請在預覽圖上按右鍵或長按另存。');
+});
+
+const exp = $('#exp'), scrim = $('#scrim');
+function openExp() {
+  lastFocus = document.activeElement;
+  exp.hidden = false; scrim.hidden = false;
+  markSize(); refreshPreview();
+  $('.size[aria-pressed=true]').focus();
+}
+function closeExp() {
+  if (exp.hidden) return;
+  exp.hidden = true; scrim.hidden = true;
+  if (lastFocus) lastFocus.focus({ preventScroll: true });
+}
+$('#expBtn').addEventListener('click', openExp);
+$('#expX').addEventListener('click', closeExp);
+scrim.addEventListener('click', closeExp);
+exp.addEventListener('click', (e) => {
+  const b = e.target.closest('.size'); if (!b) return;
+  pickedKind = b.dataset.kind; picked = SIZES[pickedKind].find((p) => p.id === b.dataset.id);
+  markSize(); refreshPreview();
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!exp.hidden) closeExp(); else closeFs(); } });
+
+/* ========== 主迴圈 ========== */
 const mini = $('#mini'), mx = mini.getContext('2d');
 mini.width = mini.height = 184;
 const pad = (v) => String(v).padStart(2, '0');
+const DAYS = '日一二三四五六';
 let lastSec = -1;
 function tick() {
   const d = new Date();
-  const sec = d.getSeconds() + (reduce ? 0 : d.getMilliseconds() / 1000);
-  const min = d.getMinutes() + sec / 60, hr = d.getHours() % 12 + min / 60;
   if (plate) {
-    const c = SZ / 2, R = SZ * .44;
-    cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, SZ, SZ); cx.drawImage(plate, 0, 0);
-    cx.translate(c, c);
-    cx.shadowColor = 'rgba(40,30,15,.32)'; cx.shadowBlur = R * .03; cx.shadowOffsetX = R * .01; cx.shadowOffsetY = R * .018;
-    hand(hr * 30, R * .47, R * .1, R * .036, R * .3, R * .064, R * .1);
-    hand(min * 6, R * .71, R * .12, R * .024, R * .55, R * .044, R * .078);
-    cx.save(); cx.rotate(sec * 6 * PI / 180);
-    cx.strokeStyle = COL.brick; cx.lineWidth = R * .011; cx.lineCap = 'round';
-    cx.beginPath(); cx.moveTo(0, R * .18); cx.lineTo(0, -R * .76); cx.stroke();
-    circ(cx, 0, R * .13, R * .03, COL.brick);
-    cx.restore();
-    cx.shadowColor = 'transparent';
-    const g = cx.createRadialGradient(-R * .015, -R * .015, 0, 0, 0, R * .05);
-    g.addColorStop(0, '#f6e1a0'); g.addColorStop(1, '#9a7428');
-    circ(cx, 0, 0, R * .05, g);
-    cx.setTransform(1, 0, 0, 1, 0, 0);
+    paintClock(cx, SZ, plate, d);
     if (mini.offsetParent) { mx.clearRect(0, 0, 184, 184); mx.drawImage(clk, 0, 0, 184, 184); }
   }
+  if (fsOpen && fsPlate) paintClock(fx, fsSZ, fsPlate, d);
   const s = d.getSeconds();
-  if (s !== lastSec) { lastSec = s; $('#time').innerHTML = `${pad(d.getHours())}:${pad(d.getMinutes())}<small>${pad(s)}</small>`; }
+  if (s !== lastSec) {
+    lastSec = s;
+    const t = `${pad(d.getHours())}:${pad(d.getMinutes())}<small>${pad(s)}</small>`;
+    $('#time').innerHTML = t;
+    if (fsOpen) {
+      $('#fsTime').innerHTML = t;
+      $('#fsDate').textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日　星期${DAYS[d.getDay()]}`;
+    }
+  }
   requestAnimationFrame(tick);
 }
 
@@ -620,15 +957,18 @@ function load() {
   try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; }
   if (!d || !d.ink) return false;
   Object.assign(S, d.S);
+  // 舊版用數字記錄預設花磚，新版改用 id：舊資料保留筆跡，但當作自己的花磚
+  if (typeof S.preset === 'number' || (S.preset !== null && !byId(S.preset))) { S.preset = null; S.touched = false; }
+  if (typeof S.relief !== 'boolean') S.relief = true;
   const img = new Image();
   img.onload = () => { ix.drawImage(img, 0, 0); paintView(); rebuild(true); };
   img.src = d.ink;
-  syncUI(); info(); paintView(); rebuild(true);
+  syncUI(); info(); paintView(); rebuild(true); drawThumbs();
   return true;
 }
 
 /* ========== 開始 ========== */
-if (!load()) loadPreset(0, false);
+if (!load()) loadPreset('peony', false);
 syncUI();
 requestAnimationFrame(tick);
 }
